@@ -11,7 +11,7 @@
  */
 import { readFileSync } from 'node:fs';
 import { createRequire } from 'node:module';
-import { dirname, join } from 'node:path';
+import { dirname, join, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 
 const require = createRequire(import.meta.url);
@@ -41,12 +41,24 @@ for (const key of ['scopeName', 'name', 'patterns', 'repository']) {
   if (!(key in grammar)) throw new Error(`grammar is missing "${key}"`);
 }
 
-const contributedScope = pkg.contributes.grammars[0]?.scopeName;
-if (grammar.scopeName !== contributedScope) {
-  throw new Error(
-    `grammar scopeName "${grammar.scopeName}" does not match package.json "${contributedScope}"`,
-  );
+const contribution = pkg.contributes.grammars.find((item) => item.scopeName === grammar.scopeName);
+const language = pkg.contributes.languages.find((item) => item.id === contribution?.language);
+if (!language || language.id !== 'blade') throw new Error('Missing Blade language or grammar contribution');
+if (resolve(root, language.configuration) !== join(root, 'blade.configuration.json'))
+  throw new Error('Blade language configuration path does not match the validated file');
+if (resolve(root, contribution.path) !== join(root, 'syntaxes/blade.tmLanguage.json'))
+  throw new Error('Blade grammar path does not match the validated file');
+
+// TextMate silently ignores unresolved local includes, even in an otherwise valid grammar.
+function checkIncludes(value, inherited = new Set()) {
+  if (!value || typeof value !== 'object') return;
+  const rules = value.repository ? new Set([...inherited, ...Object.keys(value.repository)]) : inherited;
+  if (typeof value.include === 'string' && value.include.startsWith('#') && !rules.has(value.include.slice(1))) {
+    throw new Error(`Missing local grammar rule ${value.include}`);
+  }
+  for (const child of Object.values(value)) checkIncludes(child, rules);
 }
+checkIncludes(grammar);
 console.log('\u2713 structure OK');
 
 // 3. Compile the grammar (catches invalid regex in begin/end/match rules).

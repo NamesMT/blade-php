@@ -153,4 +153,9 @@ assertScope("@session('status') ok @endsession", '@session', 'keyword.control.bl
 assertScope("@session('status') ok @endsession", 'status', 'string.quoted.single.php');
 console.log('\u2713 @session arguments');
 
+assertScope('@Acme::widget($x)', '@Acme::widget', 'entity.name.function.blade');
+assertScope('@Acme::widget($x)', 'x', 'variable.other.php');
+assertScope('@Acme::widget', '@Acme::widget', 'entity.name.function.blade');
+console.log('\u2713 namespaced directives');
+
 console.log('\nAll grammar regression assertions passed.');

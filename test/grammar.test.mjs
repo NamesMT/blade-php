@@ -66,6 +66,19 @@ function tokenize(line) {
   return grammar.tokenizeLine(line, INITIAL).tokens;
 }
 
+// Tokenizes several lines, carrying state over; returns [text, scopes] pairs.
+function tokenizeLines(lines) {
+  let state = INITIAL;
+  return lines.flatMap((line) => {
+    const result = grammar.tokenizeLine(line, state);
+    state = result.ruleStack;
+    return result.tokens.map((t) => [line.slice(t.startIndex, t.endIndex), t.scopes]);
+  });
+}
+
+const hasScope = (tokens, text, scope) =>
+  tokens.some(([t, scopes]) => t === text && scopes.includes(scope));
+
 // Returns the scope names of the token covering `needle`; `last` selects the
 // last occurrence (useful for closing tags like `</x-alert>`).
 function scopesFor(line, needle, last = false) {
@@ -157,5 +170,29 @@ assertScope('@Acme::widget($x)', '@Acme::widget', 'entity.name.function.blade');
 assertScope('@Acme::widget($x)', 'x', 'variable.other.php');
 assertScope('@Acme::widget', '@Acme::widget', 'entity.name.function.blade');
 console.log('\u2713 namespaced directives');
+
+// Blade leaves @verbatim bodies alone, so only their HTML is highlighted.
+{
+  const tokens = tokenizeLines([
+    '@verbatim',
+    '<my-app title="{{ a }}">{{ b }} @if(c) <x-foo></my-app>',
+    '<script>let d = 1;</script>',
+    '@endverbatim',
+    '{{ $after }}',
+  ]);
+  const body = tokens.slice(1, tokens.findIndex(([t]) => t === '@endverbatim'));
+  assert.ok(hasScope(tokens, '@verbatim', 'keyword.control.blade'));
+  assert.ok(hasScope(tokens, '@endverbatim', 'keyword.control.blade'));
+  assert.ok(hasScope(body, 'my-app', 'entity.name.tag.html'));
+  assert.ok(hasScope(body, 'let', 'storage.type.js'));
+  assert.deepEqual(
+    body.filter(([, scopes]) =>
+      scopes.some((s) => s.endsWith('.blade') && s !== 'source.php.blade' && s !== 'meta.verbatim.blade')),
+    [],
+  );
+  assert.ok(hasScope(tokens, '{{', 'support.function.construct.begin.blade'), 'Blade must resume after @endverbatim');
+  assertScope('@@verbatim {{ $a }}', '{{', 'support.function.construct.begin.blade');
+  console.log('\u2713 @verbatim');
+}
 
 console.log('\nAll grammar regression assertions passed.');

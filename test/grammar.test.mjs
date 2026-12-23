@@ -149,4 +149,8 @@ assertScope("<div @custom($a) @class(['x' => $b])>", '@custom', 'entity.name.fun
 assertScope("<div @custom($a) @class(['x' => $b])>", '@class', 'keyword.control.blade');
 console.log('\u2713 Alpine event attributes');
 
+assertScope("@session('status') ok @endsession", '@session', 'keyword.control.blade');
+assertScope("@session('status') ok @endsession", 'status', 'string.quoted.single.php');
+console.log('\u2713 @session arguments');
+
 console.log('\nAll grammar regression assertions passed.');

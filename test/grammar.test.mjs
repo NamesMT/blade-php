@@ -131,4 +131,22 @@ assertScope('{{ $name }}', '{{', 'support.function.construct.begin.blade');
   console.log('\u2713 directives & interpolation');
 }
 
+// Alpine/Vue `@event` attributes are HTML, not Blade directives.
+for (const [line, needle] of [
+  ['<button @click="open = !open">go</button>', '@click'],
+  ['<x-button @click="open = true">go</x-button>', '@click'],
+  ['<input @keydown.escape.window="close()">', '@keydown.escape.window'],
+  ['<div @modal:close-all="open = false">', '@modal:close-all'],
+]) {
+  assertScope(line, needle, 'entity.other.attribute-name.html');
+  assert.ok(
+    !tokenize(line).some((t) => t.scopes.some((s) => s.startsWith('invalid.'))),
+    `invalid scope in ${JSON.stringify(line)}`,
+  );
+}
+assertScope('<div @custom>', '@custom', 'entity.name.function.blade');
+assertScope("<div @custom($a) @class(['x' => $b])>", '@custom', 'entity.name.function.blade');
+assertScope("<div @custom($a) @class(['x' => $b])>", '@class', 'keyword.control.blade');
+console.log('\u2713 Alpine event attributes');
+
 console.log('\nAll grammar regression assertions passed.');

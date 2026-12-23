@@ -420,7 +420,7 @@
 					]
 				},
 				{
-					"match": "(?x)(?<![A-Za-z0-9_@]) @\\w+(?:::w+)?\\b",
+					"match": "(?x)(?<![A-Za-z0-9_@]) @\\w+(?:::w+)?\\b(?![\\w.:-]*=)",
 					"name": "entity.name.function.blade"
 				}
 			]

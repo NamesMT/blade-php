@@ -5,6 +5,28 @@ All notable changes to the "blade-php" extension will be documented in this file
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [0.4.0] - 2026-12-24
+
+Final release.
+
+### Deprecated
+- This extension is deprecated. Install the official Laravel extension
+  (`laravel.vscode-laravel`) instead.
+
+### Changed
+- The Blade-only language mode is now called `Blade only` (id `blade-only`). If you
+  set `"files.associations": { "*.blade.php": "blade" }` and use this extension
+  alone, change `blade` to `blade-only`.
+
+### Fixed
+- No longer replaces the Blade grammar of the official Laravel extension, which
+  removed HTML and JavaScript highlighting when both were installed.
+- Alpine event attributes such as `@click="..."` are highlighted as attributes.
+- `@session(...)` arguments are highlighted as PHP.
+- Namespaced directives such as `@Vendor::directive(...)` are matched in full.
+- `@verbatim` bodies are no longer highlighted as Blade.
+- Blade is highlighted inside `<script>`.
+
 ## [0.3.2] - 2026-09-18
 
 ### Changed

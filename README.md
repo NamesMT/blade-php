@@ -1,5 +1,12 @@
 # [Blade Syntax for PHP](https://marketplace.visualstudio.com/items?itemName=namesmt.blade-php)
 
+> ## ⚠️ Deprecated
+> This extension is deprecated and no longer maintained; 0.4.0 is the final release. Please install the official
+> [Laravel](https://marketplace.visualstudio.com/items?itemName=laravel.vscode-laravel)
+> extension instead — it includes its own Blade highlighting.
+>
+> If you want `.blade.php` files to stay in Language Mode `PHP`, you can keep using this one.
+
 > Unfortunately, Tabnine is recommended for now instead of the amazing Intelephense, as Intelephense doesn't support auto-complete for `Blade` blocks (`{{ }}`) yet
 
 
@@ -28,7 +35,6 @@ Todo:
 * `Blade` directives (`@if`, `@foreach`, `@section`, ...) with PHP highlighting inside
 * `Blade` components (`<x-component>`, `<x-slot:name>`, self-closing & namespaced) highlighted
   distinctly from plain HTML elements
-* *More incoming <3*
 
 ## Blade Syntax Highlight
 

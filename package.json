@@ -1,8 +1,8 @@
 {
 	"name": "blade-php",
-	"displayName": "Blade Syntax for PHP",
-	"description": "Blade syntax highlighting for (in) PHP",
-	"version": "0.3.2",
+	"displayName": "Blade Syntax for PHP (deprecated)",
+	"description": "[DEPRECATED] Blade syntax highlighting for (in) PHP — install the official Laravel extension (laravel.vscode-laravel) instead.",
+	"version": "0.4.0",
 	"license": "MIT",
 	"publisher": "namesmt",
 	"icon": "blade.png",

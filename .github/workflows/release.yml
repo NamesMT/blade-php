@@ -2,9 +2,8 @@ name: Release
 
 # Publish the extension to the VS Code Marketplace when a version tag is pushed.
 #
-# Required repository secret (Settings -> Secrets and variables -> Actions):
-#   VSCE_PAT  -> a Personal Access Token for the Azure DevOps organization that
-#                owns the "namesmt" publisher (https://dev.azure.com/.../_usersSettings/tokens)
+# Authenticates with Marketplace Trusted Publishing (OIDC), so no token is stored.
+# The "namesmt" publisher needs a policy for this repository and workflow file; see RELEASING.md.
 #
 # Tag convention: tags must be "v<package.json version>", e.g. `git tag v0.3.0`.
 on:
@@ -16,6 +15,9 @@ jobs:
   publish:
     name: Publish to marketplace
     runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      id-token: write
     steps:
       - name: Checkout
         uses: actions/checkout@v4
@@ -46,6 +48,4 @@ jobs:
           echo "Publishing version $VERSION"
 
       - name: Publish extension
-        env:
-          VSCE_PAT: ${{ secrets.VSCE_PAT }}
-        run: npx vsce publish --pat "$VSCE_PAT"
+        run: npx vsce publish --oidc

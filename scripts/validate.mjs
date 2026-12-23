@@ -44,7 +44,7 @@ for (const key of ['scopeName', 'name', 'patterns', 'repository']) {
 
 const contribution = pkg.contributes.grammars.find((item) => item.scopeName === grammar.scopeName);
 const language = pkg.contributes.languages.find((item) => item.id === contribution?.language);
-if (!language || language.id !== 'blade') throw new Error('Missing Blade language or grammar contribution');
+if (!language || language.id !== 'blade-only') throw new Error('Missing Blade-only language or grammar contribution');
 if (resolve(root, language.configuration) !== join(root, 'blade.configuration.json'))
   throw new Error('Blade language configuration path does not match the validated file');
 if (resolve(root, contribution.path) !== join(root, 'syntaxes/blade.tmLanguage.json'))

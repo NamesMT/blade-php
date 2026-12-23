@@ -6,7 +6,7 @@
 Blade syntax highlight support **for (in) `PHP`**.
 > Use with Language Mode: `PHP`, so others `PHP` exts should work ([Intelephense](https://github.com/NamesMT/blade-php/blob/HEAD/vscode:extension/bmewburn.vscode-intelephense-client),...etc)
 
-> Additionally, switch to Language Mode: `Blade` to highlight only `Blade` (and `PHP` inside of Blade) syntaxes
+> Additionally, switch to Language Mode: `Blade only` (id `blade-only`) to highlight only `Blade` (and `PHP` inside of Blade) syntaxes
 
 ## Screenshot
 
@@ -17,7 +17,7 @@ Blade syntax highlight support **for (in) `PHP`**.
 TBA
 
 Todo:
-* Add keyboard shortcut to switch between PHP and Blade Language Mode
+* Add keyboard shortcut to switch between PHP and Blade only Language Mode
 * When [#53885](https://github.com/microsoft/vscode/issues/53885) [#68647](https://github.com/microsoft/vscode/issues/68647) is solved, we can:
     + Enable/Disable the syntax in real-time, as well as a shortcut for it.
 * **Your ideas?** (submit an github issue)
@@ -33,7 +33,7 @@ Todo:
 ## Blade Syntax Highlight
 
 * Injected to PHP Language Mode!, just open any extension of `PHP` file
-* Switch language mode to `Blade` (`Ctrl + K, M` or `⌘   K, M`)
+* Switch language mode to `Blade only` (`Ctrl + K, M` or `⌘   K, M`)
     + Will leaves only `Blade` and it's sub-`PHP` codes to be highlighted, useful to debug/nav around large `@blade methods`
 
 ## Contact

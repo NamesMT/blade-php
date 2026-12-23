@@ -225,4 +225,10 @@ console.log('\u2713 namespaced directives');
   console.log('\u2713 Blade inside <script>');
 }
 
+// `blade` belongs to the official Laravel extension. Contributing a grammar for
+// it replaces theirs (last extension by name wins) and removes HTML highlighting.
+assert.ok(!contributed.some((item) => item.language === 'blade'), 'must not claim the "blade" language');
+assert.ok(contributed.some((item) => item.language === 'blade-only'), 'Blade-only mode is missing');
+console.log('\u2713 no grammar conflict with other Blade extensions');
+
 console.log('\nAll grammar regression assertions passed.');

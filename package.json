@@ -45,16 +45,20 @@
 		"languages": [
 			{
 				"id": "blade",
+				"aliases": [],
+				"configuration": "./blade.configuration.json"
+			},
+			{
+				"id": "blade-only",
 				"aliases": [
-					"Blade",
-					"blade"
+					"Blade only"
 				],
 				"configuration": "./blade.configuration.json"
 			}
 		],
 		"grammars": [
 			{
-				"language": "blade",
+				"language": "blade-only",
 				"scopeName": "source.php.blade",
 				"path": "./syntaxes/blade.tmLanguage.json",
 				"injectTo": [

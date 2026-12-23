@@ -71,6 +71,13 @@
 					"entity.name.function.blade": "blade",
 					"entity.name.tag.blade": "blade"
 				}
+			},
+			{
+				"scopeName": "source.php.blade.script",
+				"path": "./syntaxes/blade-script.tmLanguage.json",
+				"injectTo": [
+					"text.html.php"
+				]
 			}
 		]
 	}

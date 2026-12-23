@@ -35,7 +35,9 @@ const fixtureFor = {
   'source.js': 'javascript.tmLanguage.json',
 };
 
-const BLADE_SCOPE = 'source.php.blade';
+// Load the grammars this extension contributes, as declared in package.json.
+const pkg = JSON.parse(readFileSync(join(root, 'package.json'), 'utf8'));
+const contributed = pkg.contributes.grammars;
 
 const registry = new Registry({
   onigLib,
@@ -46,18 +48,12 @@ const registry = new Registry({
         fixtureFor[scopeName],
       );
     }
-    if (scopeName === BLADE_SCOPE) {
-      return parseRawGrammar(
-        readFileSync(join(root, 'syntaxes', 'blade.tmLanguage.json'), 'utf8'),
-        'blade.tmLanguage.json',
-      );
-    }
+    const own = contributed.find((item) => item.scopeName === scopeName);
+    if (own) return parseRawGrammar(readFileSync(join(root, own.path), 'utf8'), own.path);
     return null;
   },
-  // Wire the Blade grammar into the PHP/HTML grammar, matching the extension's
-  // `injectTo: ["text.html.php"]` contribution.
   getInjections: (scopeName) =>
-    scopeName === 'text.html.php' ? [BLADE_SCOPE] : undefined,
+    contributed.filter((item) => item.injectTo?.includes(scopeName)).map((item) => item.scopeName),
 });
 
 const grammar = await registry.loadGrammar('text.html.php');
@@ -193,6 +189,40 @@ console.log('\u2713 namespaced directives');
   assert.ok(hasScope(tokens, '{{', 'support.function.construct.begin.blade'), 'Blade must resume after @endverbatim');
   assertScope('@@verbatim {{ $a }}', '{{', 'support.function.construct.begin.blade');
   console.log('\u2713 @verbatim');
+}
+
+// Blade is compiled inside <script> too.
+{
+  const tokens = tokenizeLines([
+    '<script>',
+    'const a = {{ $b }}; // note',
+    "@if($c) go('{{ $d }}', @json($e)); @endif",
+    'window.i = {{ $j }};',
+    '@if($k) l() @endif',
+    "import f from '@scope/pkg';",
+    '/** @param {string} g */',
+    'const h = 1;',
+    '</script>',
+    '<p>',
+  ]);
+  assert.ok(hasScope(tokens, '{{', 'support.function.construct.begin.blade'));
+  assert.ok(hasScope(tokens, 'b', 'variable.other.php'));
+  assert.ok(hasScope(tokens, 'd', 'variable.other.php'), 'echo inside a JS string');
+  assert.ok(hasScope(tokens, 'j', 'variable.other.php'), 'echo after an assignment');
+  assert.ok(hasScope(tokens, '@if', 'keyword.control.blade'));
+  assert.ok(hasScope(tokens, '@json', 'keyword.control.blade'));
+  assert.ok(hasScope(tokens, '@endif', 'keyword.control.blade'));
+  // JavaScript around it stays JavaScript.
+  assert.equal(tokens.filter(([t, scopes]) => t === 'const' && scopes.includes('storage.type.js')).length, 2);
+  assert.ok(hasScope(tokens, '@scope/pkg', 'string.quoted.single.js'));
+  assert.ok(!tokens.some(([t, scopes]) => t.includes('@param') && scopes.includes('entity.name.function.blade')));
+  assert.ok(hasScope(tokens, 'p', 'entity.name.tag.html'), 'HTML must resume after </script>');
+
+  const verbatim = tokenizeLines(['<script>', '@verbatim', 'let i = `{{ j }}`;', '@endverbatim', 'k = {{ $l }}', '</script>']);
+  assert.ok(hasScope(verbatim, 'let', 'storage.type.js'));
+  assert.equal(verbatim.filter(([t]) => t === '{{').length, 1);
+  assert.ok(hasScope(verbatim, 'l', 'variable.other.php'));
+  console.log('\u2713 Blade inside <script>');
 }
 
 console.log('\nAll grammar regression assertions passed.');

@@ -24,6 +24,7 @@ const jsonFiles = [
   'package.json',
   'blade.configuration.json',
   'syntaxes/blade.tmLanguage.json',
+  'syntaxes/blade-script.tmLanguage.json',
 ];
 for (const rel of jsonFiles) {
   JSON.parse(read(rel));

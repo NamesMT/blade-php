@@ -1,0 +1,40 @@
+{
+	"$schema": "https://raw.githubusercontent.com/martinring/tmlanguage/master/tmlanguage.json",
+	"injectionSelector": "L:(text.html.php meta.embedded.block.html source.js - (comment.block | meta.embedded.block.blade | meta.embedded.block.php | meta.embedded.line.php | meta.function.echo.blade | meta.directive | meta.verbatim.blade))",
+	"scopeName": "source.php.blade.script",
+	"name": "Blade in script",
+	"patterns": [
+		{
+			"comment": "Same as in the main grammar, but the body is JavaScript",
+			"begin": "(?<![A-Za-z0-9_@])@verbatim\\b",
+			"beginCaptures": {
+				"0": {
+					"name": "keyword.control.blade"
+				}
+			},
+			"end": "(@endverbatim)\\b|(?=</(?i:script))",
+			"endCaptures": {
+				"1": {
+					"name": "keyword.control.blade"
+				}
+			},
+			"contentName": "meta.verbatim.blade",
+			"patterns": [
+				{
+					"include": "source.js"
+				}
+			]
+		},
+		{
+			"comment": "JavaScript's object literal rule starts at the whitespace before a brace, so claim it first; after ')' JavaScript still needs it",
+			"match": "(?<![)\\]}\\s])\\s+(?=\\{\\{|\\{!!)"
+		},
+		{
+			"comment": "npm scopes such as '@scope/package' are not directives",
+			"match": "(?<![A-Za-z0-9_@])@[\\w.-]+/[\\w.-]+"
+		},
+		{
+			"include": "source.php.blade#blade"
+		}
+	]
+}
